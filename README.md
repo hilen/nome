@@ -1,6 +1,6 @@
 # nome
 
-A metronome. One Rust crate on [hilen](https://github.com/hilen/hilen), so the
+A metronome. One Rust crate on [hilen](https://github.com/hilen/test-engine), so the
 same code runs on desktop, iOS and Android. The beat plays on the `SoundClock`
 of hilen, which starts each click on an exact sample.
 

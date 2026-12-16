@@ -17,7 +17,7 @@ log = "0.4"
 plat = "0.9"
 serde = { version = "1", features = ["derive"] }
 
-hilen = { git = "https://github.com/hilen/hilen.git", rev = "6f961029e21f80165ed7eabcb62ac38af321793d", features = ["audio"] }
+hilen = { git = "https://github.com/hilen/test-engine", rev = "df189a43d7018ea0095f0145006ea81ee34974c7", features = ["audio"] }
 
 nome = { path = "nome" }
 

@@ -2030,7 +2030,7 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 [[package]]
 name = "hilen"
 version = "0.1.0"
-source = "git+https://github.com/hilen/hilen.git?rev=6f961029e21f80165ed7eabcb62ac38af321793d#6f961029e21f80165ed7eabcb62ac38af321793d"
+source = "git+https://github.com/hilen/test-engine?rev=df189a43d7018ea0095f0145006ea81ee34974c7#df189a43d7018ea0095f0145006ea81ee34974c7"
 dependencies = [
  "android_logger",
  "anyhow",
@@ -2133,7 +2133,7 @@ dependencies = [
 [[package]]
 name = "hilen-pixels"
 version = "0.1.0"
-source = "git+https://github.com/hilen/hilen.git?rev=6f961029e21f80165ed7eabcb62ac38af321793d#6f961029e21f80165ed7eabcb62ac38af321793d"
+source = "git+https://github.com/hilen/test-engine?rev=df189a43d7018ea0095f0145006ea81ee34974c7#df189a43d7018ea0095f0145006ea81ee34974c7"
 dependencies = [
  "glam",
  "tiny-skia 0.12.0",
@@ -2142,7 +2142,7 @@ dependencies = [
 [[package]]
 name = "hilen-updater"
 version = "0.1.0"
-source = "git+https://github.com/hilen/hilen.git?rev=6f961029e21f80165ed7eabcb62ac38af321793d#6f961029e21f80165ed7eabcb62ac38af321793d"
+source = "git+https://github.com/hilen/test-engine?rev=df189a43d7018ea0095f0145006ea81ee34974c7#df189a43d7018ea0095f0145006ea81ee34974c7"
 dependencies = [
  "anyhow",
  "ed25519-dalek",
@@ -4195,7 +4195,7 @@ dependencies = [
 [[package]]
 name = "plat"
 version = "0.10.0"
-source = "git+https://github.com/hilen/hilen.git?rev=6f961029e21f80165ed7eabcb62ac38af321793d#6f961029e21f80165ed7eabcb62ac38af321793d"
+source = "git+https://github.com/hilen/test-engine?rev=df189a43d7018ea0095f0145006ea81ee34974c7#df189a43d7018ea0095f0145006ea81ee34974c7"
 dependencies = [
  "cfg_aliases",
 ]
@@ -4346,7 +4346,7 @@ dependencies = [
 [[package]]
 name = "project-proc"
 version = "0.1.0"
-source = "git+https://github.com/hilen/hilen.git?rev=6f961029e21f80165ed7eabcb62ac38af321793d#6f961029e21f80165ed7eabcb62ac38af321793d"
+source = "git+https://github.com/hilen/test-engine?rev=df189a43d7018ea0095f0145006ea81ee34974c7#df189a43d7018ea0095f0145006ea81ee34974c7"
 dependencies = [
  "anyhow",
  "quote",
@@ -6382,7 +6382,7 @@ dependencies = [
 [[package]]
 name = "ui-proc"
 version = "0.1.0"
-source = "git+https://github.com/hilen/hilen.git?rev=6f961029e21f80165ed7eabcb62ac38af321793d#6f961029e21f80165ed7eabcb62ac38af321793d"
+source = "git+https://github.com/hilen/test-engine?rev=df189a43d7018ea0095f0145006ea81ee34974c7#df189a43d7018ea0095f0145006ea81ee34974c7"
 dependencies = [
  "parking_lot",
  "quote",
