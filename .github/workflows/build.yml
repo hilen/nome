@@ -10,31 +10,35 @@ on:
     paths-ignore:
       - "**.md"
 
+# This repo is public, so every job runs on a machine of GitHub. The home
+# runners take no job of a public repo.
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   quality:
     name: Code Quality
-    runs-on: [self-hosted, tc]
+    runs-on: ubuntu-latest
     steps:
-      # A docker build leaves root owned files in the workspace, and the next
-      # checkout on the same machine cannot remove them.
-      - name: Take back the workspace
-        if: runner.os == 'Linux'
-        run: |
-          if [ -d "${{ runner.workspace }}" ]; then
-            docker run --rm -v "${{ runner.workspace }}":/ws alpine chown -R $(id -u):$(id -g) /ws
-          fi
-
       - uses: actions/checkout@v5
         with:
-          token: ${{secrets.GITHUB_TOKEN}}
           submodules: recursive
 
-      - name: Add the NixOS tool folders to PATH
-        if: runner.os == 'Linux'
-        run: echo "/run/current-system/sw/bin" >> "$GITHUB_PATH"
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.3.3
+
+      - name: Free disk space
+        run: uv run -q --no-dev build/scripts/free_action_runner.py
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake pkg-config libssl-dev xorg-dev libxcb1-dev \
+            libasound2-dev libdbus-1-dev libudev-dev libxkbcommon-dev libwayland-dev \
+            libgl1-mesa-dev libvulkan-dev
 
       - name: Install quality tools
         uses: taiki-e/install-action@v2
@@ -45,47 +49,47 @@ jobs:
         run: make ci
 
   build:
-    name: Build
+    name: Build (${{ matrix.target.os }})
     strategy:
       fail-fast: false
       matrix:
         target: [
-            { os: macos, runner: mac },
-            { os: windows, runner: windows },
+            { os: macos, runner: macos-26 },
+            { os: windows, runner: windows-latest },
 
-            { os: ios, runner: mac1 },
-            { os: android, runner: tc },
+            { os: ios, runner: macos-26 },
+            { os: android, runner: ubuntu-latest },
           ]
-    runs-on: [self-hosted, "${{ matrix.target.runner }}"]
+    runs-on: ${{ matrix.target.runner }}
     steps:
-      # A docker build leaves root owned files in the workspace, and the next
-      # checkout on the same machine cannot remove them.
-      - name: Take back the workspace
-        if: runner.os == 'Linux'
-        run: |
-          if [ -d "${{ runner.workspace }}" ]; then
-            docker run --rm -v "${{ runner.workspace }}":/ws alpine chown -R $(id -u):$(id -g) /ws
-          fi
-
       - uses: actions/checkout@v5
         with:
-          token: ${{secrets.GITHUB_TOKEN}}
           submodules: recursive
 
-      - name: Add the NixOS tool folders to PATH
-        if: runner.os == 'Linux'
-        run: echo "/run/current-system/sw/bin" >> "$GITHUB_PATH"
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.3.3
 
-      - name: Setup rustscript
-        uses: VladasZ/rustscript@v0.1
+      - name: Free disk space
+        if: ${{ matrix.target.os == 'android' }}
+        run: uv run -q --no-dev build/scripts/free_action_runner.py
+
+      # The Xcode of the work macs. Without the simulator list of the account
+      # the storyboard compiler fails with "iOS 26.2 Platform Not Installed".
+      - name: Select Xcode
+        if: ${{ matrix.target.os == 'ios' }}
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.3.app
+          sudo xcodebuild -runFirstLaunch
+          xcodebuild -runFirstLaunch -checkForNewerComponents || true
+          ls ~/Library/Developer/Xcode/SDKToSimulatorIndexMapping.plist
 
       - name: Build and test
         if: ${{ matrix.target.os != 'windows' }}
-        run: rust build/build.rs ${{ matrix.target.os }}
+        run: uv run -q --no-dev build/build.py ${{ matrix.target.os }}
 
       - name: Build and test Windows
         if: ${{ matrix.target.os == 'windows' }}
-        run: rust build/build.rs
+        run: uv run -q --no-dev build/build.py
 
   linux:
     name: Build Linux
@@ -101,28 +105,17 @@ jobs:
             { container: "amazonlinux" },
             { container: "dockerscripts/linuxmint:cinnamon-minimal" },
           ]
-    runs-on: [self-hosted, tc]
+    runs-on: ubuntu-latest
     steps:
-      # A docker build leaves root owned files in the workspace, and the next
-      # checkout on the same machine cannot remove them.
-      - name: Take back the workspace
-        if: runner.os == 'Linux'
-        run: |
-          if [ -d "${{ runner.workspace }}" ]; then
-            docker run --rm -v "${{ runner.workspace }}":/ws alpine chown -R $(id -u):$(id -g) /ws
-          fi
-
       - uses: actions/checkout@v5
         with:
-          token: ${{secrets.GITHUB_TOKEN}}
           submodules: recursive
 
-      - name: Add the NixOS tool folders to PATH
-        if: runner.os == 'Linux'
-        run: echo "/run/current-system/sw/bin" >> "$GITHUB_PATH"
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.3.3
 
-      - name: Setup rustscript
-        uses: VladasZ/rustscript@v0.1
+      - name: Free disk space
+        run: uv run -q --no-dev build/scripts/free_action_runner.py
 
       - name: Build
-        run: echo ${{ matrix.target.container }} && rust build/in_docker.rs ${{ matrix.target.container }}
+        run: echo ${{ matrix.target.container }} && uv run -q --no-dev build/in_docker.py ${{ matrix.target.container }}
